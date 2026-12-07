@@ -1,9 +1,0 @@
-# Environment the Software Factory prepares for this repository (read at the base tip, trusted as declared).
-# The guest template already ships git, bash, curl, python3, docker and gh. Alpine v3.23 keeps only the current build of a package:
-# when an exact version here leaves the mirror, new preparations are refused until it is updated.
-# Flutter has no Alpine (musl) build, so it runs in the pinned Flutter 3.41.8 image (mise.toml), pulled by digest at each boot:
-#   docker run --rm -v "$PWD":/app -w /app ghcr.io/cirruslabs/flutter@sha256:b74d303015358724aeaadc3d67420acaf5e1263d0225d04887e86e6f63c2c3bc make check
-schemaVersion: 1
-apk: []
-images:
-  - reference: ghcr.io/cirruslabs/flutter@sha256:b74d303015358724aeaadc3d67420acaf5e1263d0225d04887e86e6f63c2c3bc
