@@ -10,7 +10,11 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 
 # The Factory gives every command a fixed PATH, so flutter and dart are linked into /usr/local/bin (both scripts follow the link).
-# Commands run as the non-root builder: the SDK writes its cache and lock under bin/cache and runs git in its own root-owned tree.
+# Commands run as the non-root builder: the SDK rewrites its stamps and lock in bin/cache, writes flutter_tools/.dart_tool and
+# runs git in its own root-owned tree. Write access goes only there and to the directories: a chmod -R over the whole SDK
+# copies all of it (1.8 GB, engine artifacts included) into a new layer, which the lambda adapter fails to write (#18).
 RUN ln -s /sdks/flutter/bin/flutter /sdks/flutter/bin/dart /usr/local/bin/ \
- && chmod -R a+rwX /sdks/flutter \
+ && find /sdks/flutter -type d -exec chmod a+rwx {} + \
+ && find /sdks/flutter/bin/cache -maxdepth 1 -type f -exec chmod a+rw {} + \
+ && chmod -R a+rw /sdks/flutter/packages/flutter_tools/.dart_tool \
  && git config --system --add safe.directory /sdks/flutter
