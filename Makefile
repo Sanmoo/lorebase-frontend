@@ -1,4 +1,12 @@
-.PHONY: codegen test test-coverage analyze check-disk check clean-tmp golden-test golden-update deploy deploy-dev-fast deploy-dev-quick build-web infra workspace-list workspace-show workspace-create
+.PHONY: codegen test test-coverage analyze check-disk check clean-tmp golden-test golden-update deploy deploy-dev-fast deploy-dev-quick build-web run-android infra workspace-list workspace-show workspace-create
+
+# ─── Build identification ──────────────────────
+# Commit curto e data UTC do build, lidos pelo app em lib/core/build_info/build_info.dart e exibidos no
+# diálogo "Sobre" da AppBar. Todo `flutter build web` e o `make run-android` passam $(BUILD_DEFINES);
+# sem eles (`flutter run`/`flutter test` crus) o app mostra `dev`. Avaliados uma vez por execução do make.
+GIT_SHA := $(shell git rev-parse --short HEAD 2>/dev/null || echo dev)
+BUILD_DATE := $(shell date -u +%Y-%m-%dT%H:%M:%SZ)
+BUILD_DEFINES = --dart-define=GIT_SHA=$(GIT_SHA) --dart-define=BUILD_DATE=$(BUILD_DATE)
 
 # ─── Code Generation ───────────────────────────
 # Arquivos gerados (*.g.dart / *.freezed.dart) NÃO são versionados: rode `make codegen`
@@ -43,7 +51,14 @@ clean-tmp:
 
 build-web: check-deps codegen
 	@echo "🔨 Building Flutter web..."
-	flutter build web --release
+	flutter build web --release $(BUILD_DEFINES)
+
+# ─── Android (dispositivo via ADB) ────────────
+# Roda no dispositivo com os defines do build, para o diálogo "Sobre" mostrar o commit instalado.
+# DEVICE=<id do `adb devices -l`> escolhe o dispositivo quando há mais de um.
+
+run-android: codegen
+	flutter run $(if $(DEVICE),-d $(DEVICE)) $(BUILD_DEFINES)
 
 # ─── Deploy (infra + build + upload) ───────────
 
@@ -56,7 +71,7 @@ deploy: check-deps deploy-env-check check-files codegen
 	@echo "🏗️  Applying Terraform..."
 	terraform -chdir=terraform apply -auto-approve -var-file=$(ENV).tfvars
 	@echo "🔨 Building Flutter web..."
-	flutter build web --release
+	flutter build web --release $(BUILD_DEFINES)
 	@echo "📦 Syncing to S3..."
 	aws s3 sync build/web/ s3://`terraform -chdir=terraform output -raw bucket_name` --delete
 	@echo "🚀 Invalidating CloudFront cache..."
@@ -70,7 +85,7 @@ deploy: check-deps deploy-env-check check-files codegen
 
 deploy-dev-fast: check-dev-fast-deps check-files codegen
 	@echo "🔨 Building Flutter web for fast dev deploy..."
-	flutter build web --release
+	flutter build web --release $(BUILD_DEFINES)
 	@echo "📦 Syncing directly to dev S3 website bucket..."
 	aws s3 sync build/web/ s3://lorebase-web-dev --delete
 	@echo ""
@@ -79,7 +94,7 @@ deploy-dev-fast: check-dev-fast-deps check-files codegen
 
 deploy-dev-quick: check-dev-fast-deps check-files codegen
 	@echo "⚡ Building Flutter web profile bundle for quick dev deploy..."
-	flutter build web --profile --no-wasm-dry-run -o build/web-quick
+	flutter build web --profile --no-wasm-dry-run $(BUILD_DEFINES) -o build/web-quick
 	@echo "📦 Syncing quick build directly to dev S3 website bucket..."
 	aws s3 sync build/web-quick/ s3://lorebase-web-dev --delete
 	@echo ""
@@ -148,7 +163,7 @@ e2e-build-web: codegen
 	API_URL=$$(TF_WORKSPACE=qa terraform -chdir=$(BACKEND_DIR)/experience-bff/terraform output -raw api_gateway_endpoint) && \
 	echo "API_BASE_URL=$$API_URL" > .env.qa && \
 	echo "🌍 API quality: $$API_URL" && \
-	flutter build web --release --dart-define=E2E=true --dart-define=ENV_FILE=.env.qa
+	flutter build web --release $(BUILD_DEFINES) --dart-define=E2E=true --dart-define=ENV_FILE=.env.qa
 
 e2e: e2e-build-web
 	cd e2e && rm -rf test-results/evidencias && export E2E_API_BASE_URL=$$(sed -n 's/^API_BASE_URL=//p' ../.env.qa) && npx bddgen && (npx playwright test && node scripts/gerar-report.mjs || { node scripts/gerar-report.mjs; exit 1; })

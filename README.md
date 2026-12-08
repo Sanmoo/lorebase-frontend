@@ -22,3 +22,11 @@ modelos/viewmodels. O loop de desenvolvimento é
 hook de build nesses caminhos.
 
 Política completa em `AGENTS.md` > Conventions.
+
+## Identificação do build
+
+O ícone de info na AppBar abre o diálogo "Sobre" com `versão · commit · data` do build instalado.
+O commit e a data vêm de `--dart-define=GIT_SHA`/`BUILD_DATE`, que o `Makefile` passa a todo
+`flutter build web` (`make build-web`, `deploy*`, `e2e`) e ao `make run-android [DEVICE=<id>]`,
+o alvo para instalar no Android durante a validação. Sem defines (`flutter run` cru) o commit
+aparece como `dev`.
