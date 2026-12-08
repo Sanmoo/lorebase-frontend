@@ -1,5 +1,6 @@
-# Ambiente do pi-sbx para os perfis dockerd (adapter docker-dind) e daytona: o do .factory/Dockerfile (Flutter 3.41.8 de mise.toml,
-# Java 21, Android SDK, Ubuntu 24.04) mais o Contract do pi-sbx (bash, git, tar, find, grep, dockerd) e as ferramentas do agente.
+# Ambiente do pi-sbx para os perfis dockerd (adapter docker-dind), daytona e lambda (adapter lambda-microvm): o do .factory/Dockerfile
+# (Flutter 3.41.8 de mise.toml, Java 21, Android SDK, Ubuntu 24.04) mais o Contract do pi-sbx (bash, git, tar, find, grep, dockerd;
+# python3 para o lambda-microvm) e as ferramentas do agente. No lambda ninguém inicia o dockerd: /t fica um diretório comum.
 # O daytona só roda linux/amd64; a imagem base é multi-arch, fixada pelo digest do índice.
 # No daytona, / é overlayfs e o Sandbox.remove recusa árvores nele: o TMPDIR é /t, bind mount do ext4 de /var/lib/docker, curto
 # (SANDBOX_RUNTIME_PATH_TOO_LONG) e canônico (symlink falha com SESSION_ROOT_NOT_CANONICAL); dockerd-with-tmp o refaz a cada boot.
