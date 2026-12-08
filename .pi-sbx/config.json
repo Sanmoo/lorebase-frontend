@@ -3,6 +3,7 @@
   "postCopy": "test -f .env || cp .env.example .env; make codegen",
   "profiles": {
     "dockerd": { "adapter": "docker-dind", "environment": "dockerd" },
-    "daytona": { "adapter": "daytona", "environment": "dockerd" }
+    "daytona": { "adapter": "daytona", "environment": "dockerd" },
+    "lambda": { "adapter": "lambda-microvm", "environment": "dockerd" }
   }
 }
