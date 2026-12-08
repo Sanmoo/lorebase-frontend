@@ -16,7 +16,7 @@ Edit the "Label in our tracker" column to match whatever vocabulary you actually
 
 ## Factory labels
 
-Two more labels hand an issue to the autonomous Software Factory. They are not triage roles of the skills above.
+Two more labels hand an issue to the autonomous Software Factory.
 
 | Label                     | Effect                                                                                                                                                       |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
