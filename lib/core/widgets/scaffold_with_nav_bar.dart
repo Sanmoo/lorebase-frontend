@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../features/auth/viewmodels/auth_viewmodel.dart';
 import '../../l10n/strings.g.dart';
+import '../build_info/build_info.dart';
 import '../i18n/locale_provider.dart';
 
 class ScaffoldWithNavBar extends ConsumerWidget {
@@ -44,6 +45,15 @@ class ScaffoldWithNavBar extends ConsumerWidget {
       appBar: AppBar(
         title: Text(t.app_title),
         actions: [
+          IconButton(
+            tooltip: t.nav_about_tooltip,
+            icon: const Icon(Icons.info_outline),
+            onPressed: () => showAboutDialog(
+              context: context,
+              applicationName: t.app_title,
+              applicationVersion: t.about_build_label(label: BuildInfo.label),
+            ),
+          ),
           IconButton(
             tooltip: t.nav_change_language_tooltip,
             icon: const Icon(Icons.language),
