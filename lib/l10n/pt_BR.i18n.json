@@ -193,6 +193,8 @@
   "dashboard_recommendation_cta": "Receber recomendações",
   "nav_change_language_tooltip": "Alterar idioma",
   "nav_sign_out_tooltip": "Sair",
+  "nav_about_tooltip": "Sobre o app",
+  "about_build_label": "Build: $label",
   "search_clear_tooltip": "Limpar busca",
   "auth_resend_confirmation_code": "Reenviar código de confirmação",
   "social_public_list_empty_default": "Nenhum item público ainda.",

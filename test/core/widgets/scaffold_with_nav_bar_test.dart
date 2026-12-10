@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lorebase/core/build_info/build_info.dart';
 import 'package:lorebase/core/widgets/scaffold_with_nav_bar.dart';
 import 'package:lorebase/features/auth/viewmodels/auth_viewmodel.dart';
 import 'package:lorebase/features/auth/viewmodels/auth_state.dart';
@@ -125,6 +126,31 @@ Future<void> main() async {
 
       expect(find.byTooltip('Change language'), findsOneWidget);
       expect(find.byTooltip('Sign out'), findsOneWidget);
+      expect(find.byTooltip('About this app'), findsOneWidget);
+    });
+
+    testWidgets('info button opens the about dialog with the build', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_wrapWithRouter(const Text('Content')));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.info_outline));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AboutDialog), findsOneWidget);
+      final dialog = find.byType(AboutDialog);
+      expect(
+        find.descendant(of: dialog, matching: find.text('Lorebase')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: dialog,
+          matching: find.text('Build: ${BuildInfo.version} · dev'),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('logout button calls signOut', (tester) async {

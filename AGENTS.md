@@ -48,7 +48,8 @@ dart analyze --fatal-infos               # lint
 make analyze                             # dart analyze wrapper that treats exit code 2 (warnings-only) as pass
 make test-coverage                       # runs `flutter test --coverage --branch-coverage` then gates at 100% line + branch
 make check                               # codegen + analyze + coverage gate + goldens
-flutter run                              # mobile
+flutter run                              # mobile (sem defines: o diálogo "Sobre" mostra commit `dev`)
+make run-android [DEVICE=<id>]           # Android com GIT_SHA/BUILD_DATE (fluxo de validação no dispositivo)
 flutter run -d chrome                    # web
 make e2e-install && make e2e          # acceptance E2E (Gherkin pt + Playwright) vs backend quality
 python scripts/get_cognito_token.py <email>  # get Cognito JWT tokens for API testing
@@ -109,7 +110,7 @@ por fixture no projeto `app`. Cenários `@tracking` auto-limpam via
 
 - Toda issue com impacto comportamental exige validação funcional **no app Android real** (dispositivo físico, build debug conectado via ADB por Wi-Fi), cobrindo seus critérios de aceite. Testes unitários/widget **e a versão web não substituem** essa validação.
 - Exceção única: comportamento que só existe na web (ex.: estratégia de URL/histórico do navegador). Nesse caso, valide no navegador e registre a justificativa da exceção no relato de conclusão.
-- Verifique `adb devices -l` e reutilize a conexão existente. Se necessário, solicite pareamento; IP, portas e código são temporários. Navegue via ADB e capture evidências com `adb -s <device> exec-out screencap -p > <evidencia>.png`.
+- Verifique `adb devices -l` e reutilize a conexão existente. Se necessário, solicite pareamento; IP, portas e código são temporários. Instale o build com `make run-android DEVICE=<id>` (não `flutter run` cru), que injeta o commit curto e a data do build: o diálogo "Sobre" (ícone de info na AppBar) deve mostrar o SHA do build instalado, e o relato da validação registra esse SHA. Navegue via ADB e capture evidências com `adb -s <device> exec-out screencap -p > <evidencia>.png`.
 - Se o dispositivo Android estiver indisponível, registre o bloqueio e mantenha a issue pendente; validação web não supre a lacuna.
 - Colete screenshots de evidência e anexe-as à GitHub issue, junto dos passos, ambiente/build testado e resultados. Confirme que as imagens carregam na issue; arquivos apenas locais não bastam. Remova segredos e dados sensíveis antes de publicar.
 - **Nunca versione evidências** (screenshots, vídeos, logs, relatórios de validação) no repositório — nada em `docs/evidence/` nem em qualquer outra pasta. PRs contêm apenas código, testes e documentação de produto/processo. Se a plataforma não permitir anexar direto na issue (a API do GitHub não sobe anexos), publique em um gist e referencie as URLs no comentário da issue.
@@ -121,6 +122,7 @@ por fixture no projeto `app`. Cenários `@tracking` auto-limpam via
 - `lib/amplifyconfiguration.dart` (with Cognito pool ID / client ID) IS tracked despite being in `.gitignore` (was committed before the gitignore rule was added).
 - `.env` is gitignored; `.env.example` only has `API_BASE_URL`.
 - Web: `setPathUrlStrategy()` in main.dart enables clean URLs without `#`.
+- Build identification: `lib/core/build_info/build_info.dart` (`BuildInfo`) is the only reader of `--dart-define=GIT_SHA`/`BUILD_DATE`; the `Makefile` passes them (`$(BUILD_DEFINES)`) to every `flutter build web` and to `make run-android`. `BuildInfo.version` must stay equal to `version` in `pubspec.yaml` (a test checks it).
 - i18n via `slang`: 4 locales (`pt_BR` base, `en`, `en_US`, `es`) com as fontes em `lib/l10n/*.i18n.json`; os `lib/l10n/strings*.g.dart` saem de `dart run slang` e não são versionados. `slang_build_runner` permanece desabilitado no `build.yaml` (quebrado com as versões pinadas) — use o CLI.
 
 ## Agent skills
