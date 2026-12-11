@@ -78,6 +78,10 @@ amplifytools.xcconfig
 # Coverage output
 coverage/
 
+# Imagens de falha de golden: o flutter_test grava as quatro imagens do diff em
+# `failures/`, no diretório do teste de golden. Ver AGENTS.md > Conventions
+test/visual/**/failures/
+
 # Environment files
 .env
 .superpowers/
