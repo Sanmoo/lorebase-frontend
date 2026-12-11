@@ -21,6 +21,24 @@ make e2e-report    # abre relatório HTML
 E2E_BASE_URL=https://<frontend-qa-deployado> npx bddgen && npx playwright test
 ```
 
+## Navegador da imagem da fábrica
+
+O Ambiente da Software Factory já traz Node (24.21.0) e o Chromium **headless shell**, instalado na revisão do Playwright travada
+aqui em `package-lock.json` — nada é baixado no primeiro uso, e o Chromium completo não existe na imagem.
+
+- `make e2e-browser-smoke` abre o navegador da imagem e grava um PNG (padrão `/tmp/browser-smoke.png`; `OUT=<caminho>` escolhe outro
+  destino, e a fábrica coleta `/artifacts/evidence/`). É a prova rápida de que o Ambiente serve para Evidência visual; o alvo não
+  entra no `make check`.
+- O navegador é encontrado pelo diretório padrão do Playwright (`~/.cache/ms-playwright`), que a imagem liga a `/opt/ms-playwright`:
+  não defina `PLAYWRIGHT_BROWSERS_PATH` para ele ser achado.
+- `cd e2e && npm ci` continua sendo o único passo de instalação das dependências JS. `make e2e-install` também baixa o Chromium
+  completo e na fábrica falha por permissão, de propósito.
+
+**Atualizar o Playwright.** `package-lock.json` é a fonte da versão do repositório; o `.factory/Dockerfile` declara a mesma versão
+em `ARG PLAYWRIGHT_VERSION` e instala o navegador a partir dela. Troque as duas no mesmo commit —
+`npm install --save-dev @playwright/test@<versão>` aqui e o `ARG` lá. O teste `test/factory/playwright_version_test.dart` reprova o
+gate quando elas divergem, e `make e2e-browser-smoke` confirma que o navegador novo abre.
+
 ## Como funciona
 
 - `make e2e-build-web` resolve a URL da API quality via terraform
