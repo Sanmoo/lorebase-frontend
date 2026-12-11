@@ -31,7 +31,9 @@ analyze: codegen
 check-disk:
 	@sh -c 'usage=$$(df -P /tmp | awk '\''NR==2{gsub(/%/,""); print $$5}'\''); if [ -n "$$usage" ] && [ "$$usage" -gt 70 ]; then echo "⚠️  /tmp is $$usage% full. Consider '\''make clean-tmp'\'' for faster tests."; fi' || true
 
-check: codegen analyze check-disk test-coverage golden-test
+# O portão roda a suíte visual uma única vez: `test-coverage` executa a suíte inteira
+# (incluindo test/visual/) com cobertura, e `golden-test` continua existindo para uso local.
+check: codegen analyze check-disk test-coverage
 
 # ─── Visual Regression ──────────────────────
 

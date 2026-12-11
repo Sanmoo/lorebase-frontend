@@ -49,7 +49,9 @@ make test                                # unit + widget tests (roda o codegen a
 dart analyze --fatal-infos               # lint
 make analyze                             # dart analyze wrapper that treats exit code 2 (warnings-only) as pass
 make test-coverage                       # runs `flutter test --coverage --branch-coverage` then gates at 100% line + branch
-make check                               # codegen + analyze + coverage gate + goldens
+make check                               # codegen + analyze + coverage gate (a suíte visual roda uma vez, dentro do run com cobertura)
+make golden-test                         # só a suíte visual, as duas variantes (uso local)
+make golden-update                       # regera os goldens das duas variantes
 flutter run                              # mobile (sem defines: o diálogo "Sobre" mostra commit `dev`)
 make run-android [DEVICE=<id>]           # Android com GIT_SHA/BUILD_DATE (fluxo de validação no dispositivo)
 flutter run -d chrome                    # web
@@ -75,6 +77,7 @@ Each feature under `lib/features/<name>/` follows: `data/`, `pages/`, `viewmodel
 ## Conventions
 
 - **Arquivos gerados (`*.g.dart`, `*.freezed.dart`) não são versionados.** Nunca edite à mão e nunca os commite: `git ls-files '*.g.dart' '*.freezed.dart'` tem que ficar vazio. A fonte da verdade são os geradores (`make codegen`: `pub get` + `build_runner` + `dart run slang`), rode-o depois de clonar, trocar de branch ou alterar modelos/viewmodels. `make test`, `make test-coverage`, `make golden-test`, `make check` e os builds dependem dele; **`flutter test` cru não é o fluxo suportado** — sem o codegen a árvore não compila. `slang.yaml` usa `timestamp: false` para o `make codegen` ser idempotente (duas execuções não alteram arquivo).
+- **Goldens visuais: duas variantes, ambas ligadas em todo ambiente.** `test/visual/flutter_test_config.dart` liga a variante de CI (`test/visual/pages/goldens/ci`) e a de plataforma (`goldens/linux`) na Fábrica e na máquina do desenvolvedor; `make check` roda as duas uma única vez, dentro do run com cobertura (`golden-test` fica para uso local). A variante de CI obscurece o texto (fonte Ahem) e desenha sombra como bloco sólido: é estável em qualquer ambiente. A de plataforma desenha o texto legível e **também não compara sombra** (`renderShadows: false`), porque o desenho da sombra borrada não é idêntico entre arquiteturas (arm64 x x86_64) — era isso que deixava o portão vermelho na Fábrica. A sombra ausente nos goldens de plataforma é esperada: não 'conserte' regerando com `renderShadows` ligado. Mudança visual de verdade (cor, layout, espaçamento, texto) reprova as duas variantes; `make golden-update` regera as duas, e o diff tem que mostrar só o esperado. Os goldens de CI não são regerados por causa da sombra. Uma falha de golden deixa as imagens do diff em `test/visual/**/failures/`, que é ignorado pelo git.
 - Models: `@freezed` with `part '...freezed.dart'` and `part '...g.dart'`.
 - ViewModels: `@riverpod class Foo extends _$Foo { ... }` with `part '...g.dart'`. Extend `_$Foo`.
 - Plain providers: `final fooProvider = Provider<Foo>((ref) => ...);` (e.g. `routerProvider`, `dioProvider`, `secureStorageProvider`).
