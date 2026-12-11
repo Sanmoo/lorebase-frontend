@@ -1,4 +1,4 @@
-.PHONY: codegen test test-coverage analyze check-disk check clean-tmp golden-test golden-update deploy deploy-dev-fast deploy-dev-quick build-web run-android infra workspace-list workspace-show workspace-create
+.PHONY: codegen test test-coverage analyze check-disk check clean-tmp golden-test golden-update deploy deploy-dev-fast deploy-dev-quick build-web run-android infra workspace-list workspace-show workspace-create e2e-browser-smoke
 
 # ─── Build identification ──────────────────────
 # Commit curto e data UTC do build, lidos pelo app em lib/core/build_info/build_info.dart e exibidos
@@ -179,3 +179,9 @@ e2e-report-evidencias:
 
 e2e-report-test:
 	cd e2e && node --test scripts/gerar-report.test.mjs
+
+# Prova do navegador (Evidência visual): abre o Chromium headless shell da imagem e grava um PNG. Fora do `check` — o gate
+# continua unit/widget/golden, sem navegador. OUT=<caminho> escolhe o destino do PNG (padrão /tmp/browser-smoke.png); a fábrica
+# coleta o que for gravado em /artifacts/evidence/. A versão do navegador segue o Playwright de e2e/package-lock.json.
+e2e-browser-smoke:
+	cd e2e && node scripts/browser-smoke.mjs $(OUT)
